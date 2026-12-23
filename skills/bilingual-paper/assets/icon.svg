@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <title>小虎 · Bilingual Paper</title>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <!-- A light rim keeps the silhouette legible in dark themes. -->
+    <path d="M13 61Q13 50 20 39L21 13Q21 6 28 9L47 20Q64 15 81 20L100 9Q107 6 107 13L108 39Q115 50 115 61L120 62L120 107Q120 114 112 114Q84 112 64 123Q44 112 16 114Q8 114 8 107L8 62Z" fill="#FFF9E9" stroke="#FFF9E9" stroke-width="7"/>
+    <g stroke="#153E38" stroke-width="4.4">
+      <path d="M17 69Q11 54 21 39L22 14Q22 7 28 10L47 21Q64 16 81 21L100 10Q106 7 106 14L107 39Q117 54 111 69L67 87Z" fill="#FFB252"/>
+      <path d="M29 34L30 20L40 26ZM99 34L98 20L88 26Z" fill="#E47738" stroke="none"/>
+      <path d="M54 24L56 29M64 23V31M74 24L72 29" stroke="#D6752F" stroke-width="4.8"/>
+      <path d="M23 60Q36 58 45 57Q52 56 58 49Q64 42 70 49Q76 56 83 57Q92 58 105 60L90 82H38Z" fill="#FFF5D9" stroke="none"/>
+      <path d="M36 47Q42 55 49 47M79 47Q86 55 92 47" stroke-width="4.8"/>
+      <path d="M60 52H68L64 56Z" fill="#153E38" stroke-width="2.6"/>
+      <path d="M64 55Q62 61 57 58M64 55Q66 61 71 58" stroke-width="2.7"/>
+      <path d="M18 54L28 56M110 54L100 56" stroke="#D6752F" stroke-width="3.6"/>
+      <!-- Open pages and cover -->
+      <path d="M16 79V65Q16 61 20 61Q44 59 64 72Q84 59 108 61Q112 61 112 65V79" fill="#FFF9E9"/>
+      <path d="M9 72Q9 67 14 67Q41 66 64 78Q87 66 114 67Q119 67 119 72V106Q119 111 114 111Q85 110 64 121Q43 110 14 111Q9 111 9 106Z" fill="#21695D"/>
+      <path d="M64 78Q87 66 114 67Q119 67 119 72V106Q119 111 114 111Q85 110 64 121Z" fill="#195348"/>
+      <path d="M64 80V117" stroke="#153E38"/>
+      <!-- 文 / A -->
+      <g stroke="#FFF8DF" stroke-width="4.3">
+        <path d="M37 79L39 82M26 85L49 87M44 86Q41 97 26 102M31 88Q36 100 47 104"/>
+        <path d="M81 104L90 80L100 102M85 96L96 95"/>
+      </g>
+      <!-- Paws -->
+      <path d="M9 78Q3 80 5 90Q6 97 14 97Q22 96 22 88Q22 78 14 78ZM119 78Q125 80 123 90Q122 97 114 97Q106 96 106 88Q106 78 114 78Z" fill="#FFF5D9" stroke-width="4"/>
+    </g>
+  </g>
+</svg>

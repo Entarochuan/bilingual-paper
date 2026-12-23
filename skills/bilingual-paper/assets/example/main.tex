@@ -7,6 +7,29 @@
 \definecolor{rust}{HTML}{AC451B}
 \definecolor{apricot}{HTML}{FFBE74}
 \definecolor{mist}{HTML}{E2F1EB}
+% A scalable glyph for the tiger byline, including PDF copy and paste.
+\usepackage{newunicodechar,accsupp}
+\newcommand{\TigerFace}{%
+  \BeginAccSupp{method=hex,unicode,ActualText=D83DDC2F}%
+  \tikz[baseline=-.20em,x=.56em,y=.56em,line cap=round,line join=round]{%
+    \foreach \s in {-1,1}{
+      \fill[ink] (\s*.69,.62) circle[radius=.19em];
+      \fill[apricot] (\s*.69,.62) circle[radius=.11em];
+    }
+    \fill[orange!88!yellow] (0,0) ellipse[x radius=.53em,y radius=.50em];
+    \fill[white] (0,-.38) ellipse[x radius=.41em,y radius=.26em];
+    \foreach \s in {-1,1}{
+      \fill[ink] (\s*.46,.11) ellipse[x radius=.051em,y radius=.073em];
+      \fill[ink] (\s*.93,.20) -- (\s*.62,.10) -- (\s*.92,-.01) -- cycle;
+      \fill[ink] (\s*.92,-.14) -- (\s*.61,-.22) -- (\s*.84,-.36) -- cycle;
+      \draw[ink,line width=.043em] (0,-.38) .. controls (\s*.05,-.55) and (\s*.25,-.55) .. (\s*.32,-.41);
+    }
+    \node[inner sep=0pt,ink,font=\sffamily\bfseries] at (0,.56) {\scalebox{.48}{W}};
+    \fill[ink,rounded corners=.025em] (-.23,-.18)--(.23,-.18)--(0,-.43)--cycle;
+  }%
+  \EndAccSupp{}%
+}
+\newunicodechar{🐯}{\TigerFace}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{6pt}
 \ifXeTeX\linespread{1.24}\else\linespread{1.04}\fi
@@ -23,7 +46,7 @@
 {\color{ink}\hrule height 1pt}
 \vspace{8pt}
 {\color{ink}\bfseries\pair{\fontsize{20}{27}\selectfont 猫是如何通过坐在键盘上参与论文写作的？}{\fontsize{22}{24}\selectfont How Cats Coauthor Papers\\by Sitting on the Keyboard}}\par
-{\small\pair{一位博士生\quad 与\quad 橘子（通讯作者）}{A Graduate Student\quad and\quad Marmalade (Corresponding Author)}}\par
+{\small\pair{一位博士生\quad 与\quad 小虎（通讯作者）}{A Graduate Student\quad and\quad 🐯 (Corresponding Author)}}\par
 \vspace{1pt}
 \begin{tikzpicture}[x=0.79cm,y=0.75cm,line width=0.9pt,draw=ink]
 \fill[mist,rounded corners=7pt] (-9.7,-0.1) rectangle (9.7,3.52);
@@ -67,7 +90,7 @@ Heating the spare attracts 1 extra visit. Pretending to work on it attracts 18. 
 We estimate writing speed as $v=w/t$, where $w$ counts words that survive the cat's edits. After the cat discovers the Backspace key, $v$ approaches zero.
 
 \section{\Closing}
-The student designs the study, collects the data and writes the paper. Marmalade selects the entire manuscript, deletes it and recommends major revisions.
+The student designs the study, collects the data and writes the paper. 🐯 selects the entire manuscript, deletes it and recommends major revisions.
 
 \vfill
 \begin{center}

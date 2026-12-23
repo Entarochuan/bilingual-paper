@@ -1,4 +1,7 @@
 interface:
   display_name: "双语校阅 · Bilingual Paper"
-  short_description: "逐段对照修改中英文论文，自动生成两版 PDF，查看改稿前后的排版变化"
+  short_description: "逐段校阅中英文 LaTeX 论文，一键同步译文，预览两版 PDF"
+  icon_small: "./assets/icon.png"
+  icon_large: "./assets/icon.svg"
+  brand_color: "#21695D"
   default_prompt: "请用 $bilingual-paper 为我的 LaTeX 论文启动中英双语校阅页，并检查两版 PDF 的排版。"

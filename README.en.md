@@ -1,55 +1,59 @@
-# Bilingual Paper
+<p align="center">
+  <img src="skills/bilingual-paper/assets/icon.svg" alt="🐯 reading a bilingual paper" width="104">
+</p>
+<h1 align="center">Bilingual Paper</h1>
+<p align="center">
+  Edit a LaTeX paper side by side in Chinese and English.<br>
+  Let Codex sync the other language and preview both PDFs.
+</p>
+<p align="center">
+  <a href="README.md">中文</a> · <a href="#quick-start">Quick start</a> · <a href="docs/cat-paper.pdf">Read the paper by 🐯</a>
+</p>
 
-[中文](README.md) · [Read the cat paper](docs/cat-paper.pdf) · [Skill instructions](skills/bilingual-paper/SKILL.md)
+![Chinese and English paragraphs beside a PDF preview of the selected passage](docs/editor.png)
 
-Edit Chinese and English LaTeX paragraphs side by side. Ask Codex to sync the other language, then compare the resulting pages.
+## Quick start
 
-![The bilingual editor and a typeset page from the cat paper](docs/editor.png)
-
-## Try the demo
-
-From the repository root, run
-
-```bash
-python3 install.py --demo
-```
-
-Open the local link printed by the command. In the second paragraph, change 24 to 25 on one side. The editor flags the number and marks the other language for review. Edit both, confirm the pair and compare the last two PDFs. Click a paragraph in the page preview to find its text.
-
-The corresponding author is a cat. Its contributions include selecting all, deleting the manuscript and recommending major revisions.
-
-## Sync with one click
-
-With Codex CLI installed and signed in, enable the two translation buttons.
+Sign in to Codex CLI, then install the skill and launch the demo from the repository root.
 
 ```bash
 python3 install.py --demo --agent
 ```
 
-Edit one side and click the button for the other language. Codex receives both versions of that paragraph, its section heading and excerpts of its two neighbors. The page saves the translation, rebuilds both PDFs and offers undo. If you edit the same paragraph while the task runs, both languages are pending, or numbers differ, the translation appears as a suggestion.
+Open the link in your terminal. In the final paragraph, change “recommends major revisions” to “requests 3 more experiments.” Click **同步中文** to update the Chinese text. Once both PDFs are ready, click **前后对比** to see how much work 🐯 just assigned the student.
 
-Each click uses the signed-in Codex account. Keep this editor link private. The default mode supports manual editing and syncing through a Codex conversation.
+## Use your own paper
 
-## Work on your paper
+Start a new Codex session in your project and try this prompt.
 
-Run `python3 install.py` to install just the skill, or copy [skills/bilingual-paper](skills/bilingual-paper) into `$CODEX_HOME/skills/` (default `~/.codex/skills/`). Start a new Codex session in the project and try this prompt.
+> Use `$bilingual-paper` with `main.tex`. Translate the abstract and introduction into Chinese and enable one-click sync. The main text has an eight-page limit. Send me the editor and both PDF links.
 
-> Use $bilingual-paper with main.tex. Translate the abstract and introduction into Chinese. My main text budget is eight pages. Send me the editor and both PDF links.
+- **待同步** filters paragraphs that need a translation update.
+- **核对数字** flags numbers that differ across languages.
+- **Click a sentence in the PDF preview** to jump to the nearest paragraph.
 
-After editing, ask Codex to sync the paragraphs you changed. The editor flags numeric discrepancies, preserves inline LaTeX tokens and checks for concurrent edits. Both PDFs switch together after a successful build. Each session uses a separate project copy. Ask Codex to export either language to a fresh directory when you finish.
+The editor works on a copy. Ask Codex to export either language to a new LaTeX project when you finish.
 
-## Requirements
+<details>
+<summary>Requirements and installation</summary>
 
-Use Linux, macOS or WSL with Python 3.10+, TeX Live and Poppler. Python uses the standard library. The example uses pdfLaTeX, XeLaTeX, ctex, Fandol, Latin Modern, TikZ, booktabs and SyncTeX. Install latexmk for automated build passes.
-
-On Ubuntu or Debian, run
+Use Linux, macOS or WSL with Python 3.10+, TeX Live and Poppler. On Ubuntu or Debian, run
 
 ```bash
 sudo apt install python3 latexmk texlive-latex-extra texlive-xetex texlive-lang-chinese texlive-pictures lmodern poppler-utils
 ```
 
-The main file's folder is the project root. The reader extracts English prose separated by blank lines and follows standalone `\input` and `\include` commands. Complex macros, floats and display environments stay in the source. You or Codex supply translations. The Chinese proof uses English for pending paragraphs. SyncTeX locates the final body paragraph for a page budget check.
+To install just the skill, run `python3 install.py`. For a manual editing demo, use `python3 install.py --demo`.
 
-The server listens on loopback. Use private port forwarding for a remote machine. Anyone with access to the editor link can make changes. Keep work directories private and compile trusted LaTeX projects.
+</details>
 
-Run `python3 -m unittest discover -s tests -v` to test the workflow.
+<details>
+<summary>LaTeX support and translation</summary>
+
+The editor reads English paragraphs separated by blank lines and follows standalone `\input` and `\include` commands. Figures and complex environments stay in the source. Inline math and citations appear as markers like `⟦1⟧`. The Chinese proof uses English for untranslated paragraphs.
+
+Each sync uses your Codex CLI account and sends both versions of the paragraph, its heading and excerpts from neighboring paragraphs. If you edit the paragraph during translation or the numbers differ, you get a suggestion first. You can undo a translation.
+
+Keep the editor link private. Use private port forwarding on remote machines.
+
+</details>

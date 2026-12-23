@@ -19,6 +19,7 @@ def main():
     src = Path(__file__).resolve().parent / 'skills' / 'bilingual-paper'
     dst = home / 'skills' / 'bilingual-paper'
     files = ['SKILL.md', 'agents/openai.yaml', 'assets/index.html',
+             'assets/icon.svg', 'assets/icon.png',
              'assets/example/main.tex', 'assets/example/pairs.json', 'scripts/paper.py', 'scripts/alignment.py']
     for name in files:
         if not (src / name).is_file():

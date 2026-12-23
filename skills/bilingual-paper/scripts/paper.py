@@ -351,6 +351,7 @@ def serve(work,port,agent=False):
         def do_GET(self):
             key=self.route()
             if key in ('','index.html'):return self.reply(ui,'text/html; charset=utf-8')
+            if key=='icon.svg':return self.reply((ASSETS/'icon.svg').read_bytes(),'image/svg+xml')
             if key=='state':return self.reply(state())
             m=re.fullmatch(r'v([1-9]\d{0,8})/(en|zh)(?:\.pdf|/(\d{1,5})\.png)',key or '')
             if m:

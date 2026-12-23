@@ -1,5 +1,6 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>双语校阅 · Bilingual Paper</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
 <style>
 :root{--ink:#193d36;--green:#21695d;--text:#243930;--sub:#60746c;--line:#dde4df;--soft:#e7f2ec;--orange:#9b491a;--paper:#fff;--base:#f5f6f2}
 *{box-sizing:border-box}
@@ -9,7 +10,7 @@ button:disabled{opacity:.45;cursor:default}button.on,.btn{color:white;background
 header,nav,.tools,.row,.meta,.tagset,.toolbar,.brand{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 header{background:white;padding:14px 2.5vw;border-bottom:1px solid var(--line);justify-content:space-between}
 .brand{font-size:18px;letter-spacing:.02em;font-weight:680;color:var(--ink);gap:10px}
-.brand svg{color:var(--green)}small,.hint{font-size:12px;color:var(--sub);font-weight:400}
+.brand img{display:block;flex:none}small,.hint{font-size:12px;color:var(--sub);font-weight:400}
 #proof,#saved{font-size:13px;color:var(--sub)}#saved{max-width:28em}
 .tools a{border:1px solid var(--line)}.tools a:last-child{background:var(--ink);color:white}
 #filter{gap:6px}nav{padding:12px 2.5vw;justify-content:space-between}nav input,nav select{background:white;border:1px solid var(--line);padding:8px;border-radius:7px;max-width:185px}
@@ -44,7 +45,7 @@ figure{margin:0;min-width:0}figcaption{padding:1px 0 6px;color:var(--sub);font-s
 @media(max-width:970px){main,main.compare{grid-template-columns:1fr}aside{position:static;max-height:none;grid-row:1}.texts{gap:10px}main.compare .texts{grid-template-columns:1fr 1fr}.tools{gap:4px}.brand small{display:none}#sheet:not(.double){max-width:580px;margin:auto}}
 @media(max-width:640px){.texts,main.compare .texts{grid-template-columns:1fr}.paper-head{display:none}article{padding:10px}.tools a,nav button{padding:5px 7px}.toolbar{gap:3px}header{padding:12px}.brand{font-size:17px}main{padding-bottom:60px}label:last-child{border-top:1px solid var(--line);padding-top:6px}#sheet.double{grid-template-columns:1fr}#proof{width:100%}textarea{font-size:16px}}
 </style>
-<header><div class="brand"><svg width="31" height="31" viewBox="0 0 32 32" fill="none"><rect x="1" y="1" width="30" height="30" rx="8" fill="currentColor"/><path stroke="white" stroke-width="1.6" d="M16 9v15M6 8q5 0 10 3 4-3 10-3v13q-6 0-10 3-5-3-10-3Z"/></svg>双语校阅<small>Bilingual Paper</small></div>
+<header><div class="brand"><img src="icon.svg" width="38" height="38" alt="">双语校阅<small>Bilingual Paper</small></div>
 <div class="tools"><span id="saved"></span><span id="proof"></span><a id="zh" target="_blank" rel="noreferrer" hidden>中文 PDF ↗</a><a id="en" target="_blank" rel="noreferrer" hidden>英文 PDF ↗</a></div></header>
 <nav><div class="row" id="filter"><button data-show="all" class="on">全部</button><button data-show="todo">待同步</button><button data-show="numbers">核对数字</button><button data-show="edited">有改动</button></div>
 <div class="row"><select id="jump" aria-label="章节"><option value="">跳到章节</option></select><input id="query" type="search" placeholder="查找中英文段落" aria-label="查找中英文段落"><button id="show">收起预览</button></div></nav>
