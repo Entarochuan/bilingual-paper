@@ -7,7 +7,8 @@
   Discuss a sentence with Codex, revise a paragraph and preview both PDFs.
 </p>
 <p align="center">
-  <a href="README.md">中文</a> · <a href="#quick-start">Quick start</a>
+  <a href="README.md"><img src="docs/nav/chinese.svg" alt="中文" height="40"></a>&nbsp;&nbsp;
+  <a href="#quick-start"><img src="docs/nav/start-en.svg" alt="Quick start" height="40"></a>
 </p>
 
 ![Chinese and English paragraphs beside a PDF preview of the selected passage](docs/editor.png)

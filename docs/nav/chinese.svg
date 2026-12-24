@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="90" height="40" viewBox="0 0 90 40">
+  <title>中文</title>
+  <rect x=".5" y=".5" width="89" height="39" rx="11" fill="#FFF9E9" stroke="#B4C8B8"/>
+  <g transform="translate(23 20)" fill="none" stroke="#21695D" stroke-width="1.6">
+    <circle r="8.5"/>
+    <ellipse rx="3.7" ry="8.5"/>
+    <path d="M-8.5 0h17"/>
+  </g>
+  <text x="58" y="25.3" fill="#153E38" font-family="system-ui, sans-serif" font-weight="600" font-size="15" text-anchor="middle">中文</text>
+</svg>

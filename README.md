@@ -7,7 +7,8 @@
   选一句讨论，逐段改稿，实时预览两版 PDF。
 </p>
 <p align="center">
-  <a href="README.en.md">English</a> · <a href="#快速开始">快速开始</a>
+  <a href="README.en.md"><img src="docs/nav/english.svg" alt="English" height="40"></a>&nbsp;&nbsp;
+  <a href="#快速开始"><img src="docs/nav/start-zh.svg" alt="快速开始" height="40"></a>
 </p>
 
 ![中英文逐段对照，右侧预览选中段落的排版](docs/editor.png)
