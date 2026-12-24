@@ -35,17 +35,17 @@
 \ifXeTeX\linespread{1.24}\else\linespread{1.04}\fi
 \pagestyle{empty}
 \newcommand{\pair}[2]{\ifXeTeX #1\else #2\fi}
-\newcommand{\Aim}{\pair{研究问题}{Research question}}
-\newcommand{\Method}{\pair{双键盘实验}{The double-keyboard experiment}}
-\newcommand{\Findings}{\pair{结果}{Results}}
-\newcommand{\Closing}{\pair{作者贡献}{Author contributions}}
+\makeatletter
+\newcommand{\PaperTitle}{\@title}
+\makeatother
+\title{How Cats Coauthor Papers by Sitting on the Keyboard}
 \renewcommand{\section}[1]{\par\vspace{4pt}{\large\bfseries\color{ink}#1}\par\nobreak}
 \begin{document}
 \begin{center}
 {\sffamily\bfseries\small\color{rust} PURR REVIEW\hfill\pair{虚构研究\quad 第 01 期}{FICTIONAL STUDY\quad VOL. 01}}\par
 {\color{ink}\hrule height 1pt}
 \vspace{8pt}
-{\color{ink}\bfseries\pair{\fontsize{20}{27}\selectfont 猫是如何通过坐在键盘上参与论文写作的？}{\fontsize{22}{24}\selectfont How Cats Coauthor Papers\\by Sitting on the Keyboard}}\par
+{\color{ink}\bfseries\pair{\fontsize{20}{27}}{\fontsize{22}{24}}\selectfont\parbox{\pair{.99}{.69}\linewidth}{\centering\PaperTitle}}\par
 {\small\pair{一位博士生\quad 与\quad 小虎（通讯作者）}{A Graduate Student\quad and\quad 🐯 (Corresponding Author)}}\par
 \vspace{1pt}
 \begin{tikzpicture}[x=0.79cm,y=0.75cm,line width=0.9pt,draw=ink]
@@ -65,10 +65,10 @@
 \node[ink] at (6.68,1.75) {\small\ttfamily Ctrl + A};
 \end{tikzpicture}
 \end{center}
-\section{\Aim}
+\section{Research question}
 Every time we open a manuscript, the cat sits on the keyboard. Does it want the warmest seat in the room, or does it have strong views on the abstract?
 
-\section{\Method}
+\section{The double-keyboard experiment}
 We place two identical keyboards side by side and run 24 trials per condition. A researcher writes on one keyboard and leaves the other idle. We then heat the spare. Finally, the researcher pretends to type on the spare.
 
 We count a vote when the cat places at least two paws on a keyboard. Sitting on both counts as a request to merge the two drafts.
@@ -84,12 +84,12 @@ We count a vote when the cat places at least two paws on a keyboard. Sitting on 
 \bottomrule
 \end{tabular*}
 \end{center}
-\section{\Findings}
+\section{Results}
 Heating the spare attracts 1 extra visit. Pretending to work on it attracts 18. Where there is work, there is a cat.
 
 We estimate writing speed as $v=w/t$, where $w$ counts words that survive the cat's edits. After the cat discovers the Backspace key, $v$ approaches zero.
 
-\section{\Closing}
+\section{Author contributions}
 The student designs the study, collects the data and writes the paper. 🐯 selects the entire manuscript, deletes it and recommends major revisions.
 
 \vfill

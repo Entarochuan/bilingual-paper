@@ -11,7 +11,7 @@ import tempfile
 def main():
     args = argparse.ArgumentParser(description=__doc__)
     args.add_argument('--demo', action='store_true', help='Start a fresh cat paper on localhost')
-    args.add_argument('--agent', action='store_true', help='Enable one-click Codex sync for this demo')
+    args.add_argument('--agent', action='store_true', help='Enable Codex chat and one-click sync for this demo')
     options = args.parse_args()
     if sys.version_info < (3, 10) or os.name != 'posix':
         raise SystemExit('Use Python 3.10+ on Linux, macOS or WSL.')
@@ -20,7 +20,8 @@ def main():
     dst = home / 'skills' / 'bilingual-paper'
     files = ['SKILL.md', 'agents/openai.yaml', 'assets/index.html',
              'assets/icon.svg', 'assets/icon.png',
-             'assets/example/main.tex', 'assets/example/pairs.json', 'scripts/paper.py', 'scripts/alignment.py']
+             'assets/example/main.tex', 'assets/example/pairs.json', 'scripts/paper.py', 'scripts/alignment.py',
+             'scripts/codex_server.py']
     for name in files:
         if not (src / name).is_file():
             raise SystemExit(f'Missing package file: {name}')

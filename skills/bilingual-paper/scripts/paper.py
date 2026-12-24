@@ -9,6 +9,7 @@ from collections import Counter
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
 SUFFIXES = set(".tex .sty .cls .cfg .def .clo .bib .bst .bbl .png .jpg .jpeg .pdf .eps .svg .dat .tikz .pgf .csv .ttf .otf .ltx .bbx .cbx .lbx .fd .ist .bst .txt".split())
 HEAD = re.compile(r"\\(?:chapter|(?:sub)*section|paragraph)\*?(?:\[[^]]*\])?\{([^{}]*)\}")
+EDITABLE_HEAD = re.compile(r'^\s*\\(title|chapter|(?:sub)*section|paragraph)\*?\s*(?:\[[^\]\n]*\])?\s*\{((?:[^{}]|\{[^{}]*\})+)\}')
 BLOCK = re.compile(r"\\(begin|end)\{([^}]+)\}")
 REF = re.compile(r"\\(?:input|include)\s*\{([^}]+)\}")
 TOKEN = re.compile(r"⟦([1-9][0-9]*)⟧")
@@ -45,16 +46,46 @@ def safe_copy(root, dst, main, work):
             target.parent.mkdir(parents=True,exist_ok=True)
             shutil.copyfile(p,target)
 
-def scan(base, main):
-    rows=[]; seen=set(); heading='Abstract'; in_body=True
+def scan(base, main, titles=None):
+    if titles is None:titles=[]
+    rows=[]; seen=set(); heading='Abstract'; heading_id=None; in_body=True
     def visit(p, root=False):
-        nonlocal heading,in_body
+        nonlocal heading,heading_id,in_body
         p=p.resolve()
         if not p.is_relative_to(base) or p in seen or p.suffix!='.tex' or not p.is_file():
             return
         seen.add(p)
         lines=p.read_text(encoding='utf-8').splitlines(keepends=True)
         active=not root; depth=0; pending=[]
+        def editable_heading(i):
+            # Preserve the command, optional short form and any trailing label.
+            raw=lines[i]
+            for end in range(i+1,min(len(lines),i+16)+1):
+                match=EDITABLE_HEAD.match(raw)
+                if match:break
+                if end==len(lines) or not lines[end].strip() or re.search(r'\\(?:begin|end|section|title)\b',lines[end]):
+                    return
+                raw+=lines[end]
+            if not match:return
+            body=match[2]
+            if re.search(r'(?<!\\)%|[⟦⟧]',body):return
+            tokens=[]
+            def protect(m):
+                tokens.append(m[0])
+                return '⟦'+str(len(tokens))+'⟧'
+            clean=TECH.sub(protect,body)
+            if re.search(r'[{}$\\]',clean) or not re.search(r'[a-zA-Z\u4e00-\u9fff]',clean):
+                return
+            value=' '.join(clean.split())
+            is_title=match[1]=='title'
+            kind='title' if is_title else 'section'
+            key=('t' if is_title else 'h')+str(1+sum(h['kind']==kind for h in titles))
+            entry=dict(id=key,kind=kind,before=len(rows),heading='论文标题' if is_title else value,
+                       file=p.relative_to(base).as_posix(),a=i,b=end,body=False,tokens=tokens,
+                       prefix=raw[:match.start(2)],suffix=raw[match.end(2):],original=value,
+                       en=value,zh='',initial_zh='',rev=0,need='zh')
+            titles.append(entry)
+            return entry
         def flush():
             if not pending:return
             a,b=pending[0],pending[-1]+1
@@ -70,16 +101,23 @@ def scan(base, main):
             if re.search(r'[{}$\\]|\\\[',clean) or not re.search(r'[a-zA-Z]{2,}',clean):
                 return
             value=' '.join(clean.split())
-            rows.append(dict(id='p'+str(len(rows)+1),heading=heading,file=p.relative_to(base).as_posix(),
+            rows.append(dict(id='p'+str(len(rows)+1),heading=heading,heading_id=heading_id,file=p.relative_to(base).as_posix(),
                              a=a,b=b,body=in_body,tokens=tokens,original=value,en=value,zh='',rev=0,need='zh'))
+        skip=0
         for i,line in enumerate(lines):
+            if i<skip:continue
             t=line.strip()
+            if not depth and re.match(r'\\title\s*[\[{]',t):
+                flush()
+                entry=editable_heading(i)
+                if entry:skip=entry['b']
+                continue
             if t.startswith(r'\begin{document}'):active=True; continue
             if not active:continue
             if t.startswith(r'\end{document}'):break
             if t.startswith('%') or not t:flush();continue
             if t.startswith(r'\begin{abstract}'):
-                flush();heading='Abstract';continue
+                flush();heading='Abstract';heading_id=None;continue
             if t.startswith(r'\end{abstract}'):flush();continue
             env=BLOCK.findall(re.split(r'(?<!\\)%',t,1)[0])
             if depth or env:
@@ -88,9 +126,14 @@ def scan(base, main):
                 continue
             if t.startswith((r'\appendix',r'\bibliography',r'\printbibliography')):
                 flush();in_body=False;continue
-            m=HEAD.match(t)
-            if m:
-                flush();heading=m[1]
+            if re.match(r'\\(?:chapter|(?:sub)*section|paragraph)\*?\s*[\[{]',t):
+                flush()
+                entry=editable_heading(i)
+                m=HEAD.match(t)
+                heading_id=entry['id'] if entry else None
+                if entry:
+                    heading=entry['en'];skip=entry['b']
+                elif m:heading=m[1]
                 if ENDINGS.fullmatch(heading.strip()):in_body=False
                 continue
             m=REF.fullmatch(t.split('%')[0].strip())
@@ -117,33 +160,54 @@ def init(work, main, engine, limit, demo):
     main=main.resolve()
     if not main.is_file() or main.suffix!='.tex' or work in main.parents:raise ValueError('请选择工作目录外的 LaTeX 主文件。')
     safe_copy(main.parent,base,main,work)
-    rows=scan(base,main.name)
+    titles=[]
+    rows=scan(base,main.name,titles)
     if demo:
-        zh=(main.parent/'pairs.json').read_text(encoding='utf-8')
-        for r,translation in zip(rows,json.loads(zh),strict=True):
-            r.update(zh=translation,need='ok')
-            r['heading']={'Aim':'研究问题','Method':'双键盘实验','Findings':'结果','Closing':'作者贡献'}.get(r['heading'].lstrip(chr(92)),r['heading'])
-    for r in rows:r['initial_zh']=r['zh']
+        pairs=read(main.parent/'pairs.json')
+        for items,key in ((titles,'titles'),(rows,'paragraphs')):
+            for r,translation in zip(items,pairs[key],strict=True):
+                r.update(zh=translation,need='ok')
+    for r in rows+titles:r['initial_zh']=r['zh']
     if engine=='auto':
         tex=(base/main.name).read_text(encoding='utf-8')
         engine='xelatex' if re.search(r'fontspec|xeCJK|ctex|xelatex',tex,re.I) else 'pdflatex'
-    write(work/'draft.json',dict(version=1,main=main.name,engine=engine,limit=limit,rows=rows))
+    write(work/'draft.json',dict(version=1,main=main.name,engine=engine,limit=limit,rows=rows,titles=titles))
     print(f'{len(rows)} 段 · {engine} · v1')
+
+def ordered(db):
+    # Titles have their own IDs so paragraph links and previous drafts stay valid.
+    titles=db.get('titles',[])
+    names={t['id']:t['zh'] or t['en'] for t in titles if t['kind']=='section'}
+    entries=list(db['rows'])
+    for r in entries:
+        if r.get('heading_id') in names:r['heading']=names[r['heading_id']]
+    for t in reversed(titles):
+        if t['id'] in names:t['heading']=names[t['id']]
+        entries.insert(t['before'],t)
+    return entries
 
 def numbers(s):
     s=TOKEN.sub('',s.replace('％','%').replace('，',','))
     return Counter(re.findall(r'\d+(?:\.\d+)?%?',re.sub(r'(?<=\d),(?=\d{3}\b)','',s)))
 
 def view(r):
-    out={k:v for k,v in r.items() if k not in ['file','a','b']}
+    out={k:v for k,v in r.items() if k not in ['file','a','b','prefix','suffix','before']}
     out['check']=bool(r['zh'] and numbers(r['zh'])!=numbers(r['en']))
     return out
+
+def validate_text(r,text):
+    if not isinstance(text,str) or len(text)>50000 or any(ord(a)<32 and a not in '\n\r\t' for a in text):
+        raise ValueError('请检查段落内容。')
+    text=' '.join(text.split())
+    if text and (sorted(map(int,TOKEN.findall(text)))!=list(range(1,len(r['tokens'])+1)) or re.search('[⟦⟧]',TOKEN.sub('',text))):
+        raise ValueError(r['id']+' 请为每个公式和引用保留一个原编号。')
+    return text
 
 def apply(work, changes):
     if not isinstance(changes,list) or not changes:raise ValueError('请选择段落。')
     with locked(work):
         db=read(work/'draft.json')
-        index={r['id']:r for r in db['rows']}
+        index={r['id']:r for r in ordered(db)}
         changed=[]
         for ch in changes:
             if not isinstance(ch,dict) or ch.get('id') not in index:raise ValueError('段落编号有误。')
@@ -152,14 +216,9 @@ def apply(work, changes):
             old=dict(r);edited=[]
             for lang in ('zh','en'):
                 if lang not in ch:continue
-                text=ch[lang]
-                if not isinstance(text,str) or len(text)>50000 or any(ord(a)<32 and a not in '\n\r\t' for a in text):
-                    raise ValueError('请检查段落内容。')
-                text=' '.join(text.split())
+                text=validate_text(r,ch[lang])
                 if text==r[lang]:continue
                 if not text and lang=='en':raise ValueError('英文正文需要保留内容。')
-                if text and (sorted(map(int,TOKEN.findall(text)))!=list(range(1,len(r['tokens'])+1)) or re.search('[⟦⟧]',TOKEN.sub('',text))):
-                    raise ValueError(r['id']+' 请为每个公式和引用保留一个原编号。')
                 r[lang]=text;edited.append(lang)
             if edited:
                 targets={'en' if l=='zh' else 'zh' for l in edited}
@@ -173,6 +232,7 @@ def apply(work, changes):
             if old!=r:
                 r['rev']+=1;changed.append(r['id'])
         if changed:
+            ordered(db)
             db['version']+=1
             write(work/'draft.json',db)
         return dict(version=db['version'],rows=[view(index[x['id']]) for x in changes])
@@ -185,7 +245,7 @@ def render_text(r, lang):
 def project(work,db,lang,dst):
     shutil.copytree(work/'base',dst)
     byfile={}
-    for r in db['rows']:byfile.setdefault(r['file'],[]).append(r)
+    for r in ordered(db):byfile.setdefault(r['file'],[]).append(r)
     byfile.setdefault(db['main'],[])
     refs={}
     for f,rows in byfile.items():
@@ -197,11 +257,16 @@ def project(work,db,lang,dst):
         for r in rows:
             i=r['a']
             if (lang=='zh' and r['zh']) or r['en']!=r['original']:
-                lines[i:r['b']]=[render_text(r,lang)+'\n']+['']*(r['b']-i-1)
+                replacement=r.get('prefix','')+render_text(r,lang)+r.get('suffix','\n')
+                lines[i:r['b']]=[replacement]+['']*(r['b']-i-1)
         starts={r['a']:r['id'] for r in rows}
         n=1
+        title=next((r['id'] for r in rows if r.get('kind')=='title'),None)
         for i,s in enumerate(lines):
             if i in starts:refs[starts[i]]=(f,n)
+            if title and re.search(r'\\(?:maketitle|PaperTitle)\b',s.split('%')[0]) and title in refs:
+                refs[title]=(f,n)
+                title=None
             n+=s.count('\n')
         p.write_text(''.join(lines),encoding='utf-8')
     return refs
@@ -303,11 +368,12 @@ def serve(work,port,agent=False):
     sync=None
     if agent:
         from alignment import Sync
+        from codex_server import CodexServer
         def update(changes):
             result=apply(work,changes)
             event.set()
             return result
-        sync=Sync(lambda:read(work/'draft.json'),update,numbers)
+        sync=Sync(lambda:dict(rows=ordered(read(work/'draft.json'))),update,numbers,validate_text,CodexServer())
     def worker():
         while True:
             event.wait(1.2)
@@ -326,8 +392,9 @@ def serve(work,port,agent=False):
     def state():
         db=read(work/'draft.json')
         pub=current(work)
-        out=dict(status,agent=bool(sync),jobs=sync.status() if sync else {},version=db['version'],limit=db['limit'],published=pub['version'],previous=pub['prev'],
-                 rows=[view(r) for r in db['rows']])
+        out=dict(status,agent=bool(sync),models=sync.models if sync else {},
+                 chats=sync.chat_status() if sync else {},jobs=sync.status() if sync else {},version=db['version'],limit=db['limit'],published=pub['version'],previous=pub['prev'],
+                 rows=[view(r) for r in ordered(db)])
         for v in (pub['version'],pub['prev']):
             if v:out[str(v)]=read(work/f'v{v}'/'info.json')
         return out
@@ -353,6 +420,11 @@ def serve(work,port,agent=False):
             if key in ('','index.html'):return self.reply(ui,'text/html; charset=utf-8')
             if key=='icon.svg':return self.reply((ASSETS/'icon.svg').read_bytes(),'image/svg+xml')
             if key=='state':return self.reply(state())
+            if sync and re.fullmatch(r'chat/[pht][1-9][0-9]*',key or ''):
+                thread=sync.conversation(key[5:])
+                if thread['busy'] and urlsplit(self.path).query=='seq='+str(thread['seq']):
+                    thread={k:v for k,v in thread.items() if k!='turns'}
+                return self.reply(thread)
             m=re.fullmatch(r'v([1-9]\d{0,8})/(en|zh)(?:\.pdf|/(\d{1,5})\.png)',key or '')
             if m:
                 v,lang,page=m.groups()
@@ -369,15 +441,16 @@ def serve(work,port,agent=False):
                         return self.reply(img.read_bytes(),'image/png')
             self.reply({},code=404)
         def do_POST(self):
-            if self.route() not in ('edit','retry','align') or self.headers.get('X-Proof')!='1' or self.headers.get_content_type()!='application/json':
+            if self.route() not in ('edit','retry','align','chat','clear-chat') or self.headers.get('X-Proof')!='1' or self.headers.get_content_type()!='application/json':
                 return self.reply({},code=403)
             try:
                 size=int(self.headers.get('Content-Length','0'))
                 if not 0<size<=1000000:raise ValueError('请分批保存。')
                 changes=json.loads(self.rfile.read(size))
-                if self.route()=='align':
+                if self.route() in ('align','chat','clear-chat'):
                     if not sync:return self.reply({'error':'请用 --agent 启动服务。'},code=403)
-                    return self.reply(sync.start(changes),code=202)
+                    if self.route()=='align':return self.reply(sync.start(changes),code=202)
+                    return self.reply(sync.chat(changes,clear=self.route()=='clear-chat'),code=202)
                 if self.route()=='retry':
                     status.update(failed=0,error='')
                     result={}
@@ -390,7 +463,10 @@ def serve(work,port,agent=False):
         print(f'http://127.0.0.1:{srv.server_port}{prefix}',flush=True)
         threading.Thread(target=worker,daemon=True).start()
         event.set()
-        srv.serve_forever()
+        if sync:sync.server.warm()
+        try:srv.serve_forever()
+        finally:
+            if sync:sync.server.close()
 
 def main():
     os.umask(0o077)
@@ -404,7 +480,7 @@ def main():
     p.add_argument('--engine',choices=['pdflatex','xelatex','auto'],default='auto')
     p.add_argument('--lang',choices=['zh','en'],default='en')
     p.add_argument('--out',type=Path)
-    p.add_argument('--agent',action='store_true',help='Enable the local Codex sync buttons')
+    p.add_argument('--agent',action='store_true',help='Enable paragraph chat and translation with Codex')
     p.add_argument('--pending',action='store_true')
     args=p.parse_args()
     w=args.work.resolve();action=args.action
@@ -412,7 +488,7 @@ def main():
         return init(w,args.main,args.engine,args.limit,action=='demo')
     db=read(w/'draft.json')
     if action=='inspect':
-        print(json.dumps([view(r) for r in db['rows'] if not args.pending or r['need']!='ok'],ensure_ascii=False,indent=2))
+        print(json.dumps([view(r) for r in ordered(db) if not args.pending or r['need']!='ok'],ensure_ascii=False,indent=2))
     if action=='apply':print(json.dumps(apply(w,json.load(sys.stdin)),ensure_ascii=False))
     if action=='build':
         cur=build(w)
