@@ -7,7 +7,7 @@
   选一句讨论，逐段改稿，实时预览两版 PDF。
 </p>
 <p align="center">
-  <a href="README.en.md">English</a> · <a href="#快速开始">快速开始</a> · <a href="docs/cat-paper.pdf">小虎的论文</a>
+  <a href="README.en.md">English</a> · <a href="#快速开始">快速开始</a>
 </p>
 
 ![中英文逐段对照，右侧预览选中段落的排版](docs/editor.png)
